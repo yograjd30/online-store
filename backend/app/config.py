@@ -33,9 +33,7 @@ class Settings(BaseSettings):
     llm_fallback_enabled: bool = False
 
     # --- Decart AI Try-On ---
-    decart_api_key: str = (
-        "dct_tryon-_VErErNIjtkljGhftkHyNAiJJnPHRoCLaCaDbdNXueFzaqHaOVGvmWXIsFxYuBECe"
-    )
+    decart_api_key: str = ""
     decart_vton_model: str = "lucy-vton-3.5"
     ai_tryon_max_seconds: int = 120
     ai_tryon_allowed_origins: str = ""
@@ -43,7 +41,7 @@ class Settings(BaseSettings):
     # --- App ---
     app_env: str = "development"
     log_level: str = "INFO"
-    admin_api_key: str = "admin123"
+    admin_api_key: str = ""
 
     # --- Marketplace & GST Configuration ---
     category_gst_rates: dict[str, float] = {

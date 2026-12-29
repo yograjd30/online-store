@@ -25,7 +25,9 @@ from app.consumers.returns_notification_consumer import handle_return_event
 from app.consumers.base_consumer import IdempotentKafkaConsumer
 
 CUSTOMER_ID = "11111111-1111-1111-1111-111111111111"
-ADMIN_KEY = settings.admin_api_key or "admin123"
+ADMIN_KEY = settings.admin_api_key
+if not ADMIN_KEY:
+    raise RuntimeError("Set ADMIN_API_KEY for the disposable integration test environment.")
 
 
 async def setup_test_fixtures():

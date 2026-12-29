@@ -220,7 +220,7 @@
     function getAdminKey() {
       let key = sessionStorage.getItem('admin_api_key');
       if (!key) {
-        key = prompt("Enter Admin API Key (default dev key: admin123):", "admin123");
+        key = prompt("Enter Admin API Key:", "");
         if (key) {
           sessionStorage.setItem('admin_api_key', key);
         }
@@ -229,7 +229,7 @@
     }
 
     function retAdminPromptKey() {
-      const key = prompt("Enter new Admin API Key:", sessionStorage.getItem('admin_api_key') || 'admin123');
+      const key = prompt("Enter new Admin API Key:", sessionStorage.getItem('admin_api_key') || '');
       if (key !== null) {
         sessionStorage.setItem('admin_api_key', key);
         document.getElementById('keyLabel').textContent = 'Admin Key: ' + (key ? 'Set' : 'Empty');

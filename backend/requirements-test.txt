@@ -1,0 +1,8 @@
+# Minimal dependencies for mocked, offline unit tests; no model downloads or services
+pytest>=8,<9
+pytest-asyncio>=0.24,<2
+structlog>=24.4,<26
+pydantic-settings>=2.4,<3
+sqlalchemy[asyncio]>=2.0.30,<3
+asyncpg>=0.29,<1
+opensearch-py>=2.6,<4
