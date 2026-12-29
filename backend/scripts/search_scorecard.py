@@ -80,6 +80,9 @@ async def evaluate_search_mode(mode: str, queries: List[Dict[str, Any]]) -> Dict
         q = item["query"]
         prefixes = item["expected_sku_prefixes"]
         res = await search_hybrid(q=q, size=5, search_mode=mode)
+        actual_mode = res.get("actual_search_mode")
+        if actual_mode != mode:
+            raise RuntimeError(f"Cannot compare {mode}: {q!r} used {actual_mode!r}. Check OpenSearch and embedding availability.")
         hits = res.get("hits", [])
         
         hit_skus = [h.get("sku", "") for h in hits]
@@ -100,7 +103,8 @@ async def evaluate_search_mode(mode: str, queries: List[Dict[str, Any]]) -> Dict
             "query": q,
             "type": item["type"],
             "expected": prefixes,
-            "top_hits": hit_skus[:3],
+            "top_hits": hit_skus[:5],
+            "actual_search_mode": actual_mode,
             "rank": first_match_rank,
         })
 

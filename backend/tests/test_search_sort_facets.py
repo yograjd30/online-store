@@ -1,6 +1,6 @@
 """Tests for hybrid search sorting, facets, and cheap intent consistency."""
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from app.search_service import search_hybrid, _pg_fallback_search
 
@@ -94,10 +94,16 @@ async def test_cheap_intent_sorts_ascending_both_engines():
         assert os_prices == [8000.0, 25000.0], f"Expected ascending price order on OpenSearch, got {os_prices}"
         assert "price_intent" in res_os or "price_intent" in res_os.get("query", {})
 
-    # 2. Postgres fallback path with 'sasta phone'
-    res_pg = await _pg_fallback_search(q="sasta phone")
-    assert res_pg["hits"] is not None
-    if len(res_pg["hits"]) > 1:
-        pg_prices = [h["price_inr"] for h in res_pg["hits"][:5]]
-        assert pg_prices == sorted(pg_prices), f"Expected ascending price order on Postgres fallback, got {pg_prices}"
-    assert "price_intent" in res_pg or "price_intent" in res_pg.get("query", {})
+    # 2. Postgres fallback: mock SQL results, verify the generated SQL orders by price.
+    conn = MagicMock()
+    conn.execute = AsyncMock(return_value=MagicMock())
+    conn.execute.return_value.fetchall.return_value = []
+    conn.execute.return_value.fetchone.return_value = None
+    engine = MagicMock()
+    engine.connect.return_value.__aenter__.return_value = conn
+    with patch("app.search_service.engine", engine):
+        res_pg = await _pg_fallback_search(q="sasta phone")
+    sql = str(conn.execute.call_args_list[0].args[0])
+    assert "ORDER BY match_count DESC, price_inr ASC, rel_score DESC" in sql
+    assert res_pg["actual_search_mode"] == "postgres"
+    assert "price_intent" in res_pg

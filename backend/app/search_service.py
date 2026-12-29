@@ -246,7 +246,7 @@ async def _opensearch_search(
     }
 
     # Vector search logic (computed in thread pool with 512-entry LRU cache)
-    vector = await get_embedding_async(effective_text) if effective_text else None
+    vector = await get_embedding_async(effective_text) if effective_text and search_mode != "bm25" else None
 
     if search_mode == "bm25" or not vector:
         query_payload = {
@@ -259,6 +259,7 @@ async def _opensearch_search(
         res = await asyncio.to_thread(client.search, index=INDEX_NAME, body=query_payload)
         out = _format_search_response(res, normalized, page, size)
         out["total_is_capped"] = False
+        out["actual_search_mode"] = "bm25"
         out["price_intent"] = price_intent_val
         return out
 
@@ -272,6 +273,7 @@ async def _opensearch_search(
         res = await asyncio.to_thread(client.search, index=INDEX_NAME, body=knn_query)
         out = _format_search_response(res, normalized, page, size)
         out["total_is_capped"] = False
+        out["actual_search_mode"] = "vector"
         out["price_intent"] = price_intent_val
         return out
 
@@ -399,6 +401,7 @@ async def _opensearch_search(
             "price_stats": aggs.get("price_stats", {}),
         },
         "engine": "OpenSearch 3.6.0 Hybrid kNN",
+        "actual_search_mode": "hybrid",
     }
 
 
@@ -670,6 +673,7 @@ async def _pg_fallback_search(
             "price_stats": price_stats,
         },
         "engine": "High-Availability Engine (PostgreSQL)",
+        "actual_search_mode": "postgres",
     }
 
 
@@ -760,6 +764,7 @@ def _format_search_response(res: Dict[str, Any], normalized: Dict[str, Any], pag
             "price_stats": aggs.get("price_stats", {}),
         },
         "engine": "OpenSearch 3.6.0 Hybrid kNN",
+        "actual_search_mode": "hybrid",
     }
 
 
